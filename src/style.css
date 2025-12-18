@@ -1,0 +1,168 @@
+/* Simple Styles for Blockchain Notary */
+
+body {
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    min-height: 100vh;
+    color: #0f172a;
+    font-family: 'Inter', Arial, sans-serif;
+}
+
+.container {
+    animation: fadeIn 0.6s ease;
+}
+
+.card {
+    border: none;
+    border-radius: 14px;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.25);
+    overflow: hidden;
+    background: #ffffff;
+}
+
+.card-header {
+    font-weight: 700;
+    letter-spacing: 0.2px;
+}
+
+.hash-display {
+    font-family: 'Courier New', monospace;
+    font-size: 0.82rem;
+    word-break: break-all;
+    background: #f8fafc;
+    padding: 0.6rem 0.75rem;
+    border-radius: 6px;
+    border: 1px solid #e2e8f0;
+}
+
+.list-group-item {
+    border-bottom: 1px solid #e2e8f0;
+    padding: 0.85rem;
+}
+
+.list-group-item:last-child {
+    border-bottom: none;
+}
+
+.btn {
+    border-radius: 10px;
+    font-weight: 600;
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 20px rgba(59, 130, 246, 0.2);
+}
+
+.form-control {
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+}
+
+.form-control:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.2);
+}
+
+/* Loading states */
+.spinner-border-sm {
+    width: 1rem;
+    height: 1rem;
+    border-width: 0.15em;
+}
+
+/* Table improvements */
+.table-responsive {
+    max-height: 500px;
+    overflow-y: auto;
+}
+
+.table th {
+    position: sticky;
+    top: 0;
+    background-color: #f8fafc;
+    z-index: 10;
+}
+
+/* Alert improvements */
+.alert {
+    border-radius: 0.6rem;
+    border: none;
+}
+
+.alert.show {
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Transaction Status Card */
+#tx-status-card {
+    animation: slideDown 0.3s ease;
+    border-left: 4px solid #3b82f6;
+}
+
+#tx-status-card .card-header {
+    background: linear-gradient(135deg, #1e293b, #334155) !important;
+}
+
+#tx-status-card .alert {
+    border-left: 3px solid;
+}
+
+#tx-status-card .alert-primary {
+    border-left-color: #3b82f6;
+}
+
+#tx-status-card .alert-info {
+    border-left-color: #06b6d4;
+}
+
+#tx-status-card .alert-warning {
+    border-left-color: #f59e0b;
+}
+
+#tx-status-card .alert-success {
+    border-left-color: #10b981;
+}
+
+#tx-status-card .alert-danger {
+    border-left-color: #ef4444;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Button disabled state */
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none !important;
+}
+
+/* Etherscan link styling */
+#tx-status-card a {
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+#tx-status-card a:hover {
+    transform: translateX(2px);
+}

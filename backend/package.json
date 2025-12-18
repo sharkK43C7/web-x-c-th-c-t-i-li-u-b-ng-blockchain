@@ -1,0 +1,24 @@
+{
+  "name": "blockchain-notary-backend",
+  "version": "1.0.0",
+  "description": "Backend API for Blockchain Notary with LowDB",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "lowdb": "^7.0.1",
+    "pdfkit": "^0.17.2",
+    "qrcode": "^1.5.4"
+  },
+  "keywords": [
+    "blockchain",
+    "notary",
+    "api"
+  ],
+  "author": "",
+  "license": "ISC"
+}

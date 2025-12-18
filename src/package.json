@@ -1,0 +1,10 @@
+{
+  "name": "blockchain-notary-backend",
+  "version": "1.0.0",
+  "description": "Blockchain Notary frontend",
+  "scripts": {
+    "start": "npx http-server -p 8080"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

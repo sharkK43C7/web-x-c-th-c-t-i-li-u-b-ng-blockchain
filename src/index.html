@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>Blockchain Notary - Xác thực Dữ liệu</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Ethers.js -->
+    <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+    <link rel="stylesheet" href="style.css?v=3">
+</head>
+<body>
+    <div class="container mt-4">
+        <!-- Header -->
+        <div class="mb-4">
+            <h2 class="mb-2">Blockchain Notary</h2>
+            <p class="text-muted mb-0">Xác thực dữ liệu bằng Blockchain • Lưu trữ & Tra cứu</p>
+        </div>
+
+        <!-- Status Alert -->
+        <div id="status-alert" class="alert alert-info d-none mb-3" role="alert"></div>
+
+        <!-- Duplicate Warning Panel -->
+        <div class="card mb-4" id="duplicate-warning-card" style="display: none;">
+            <div class="card-header bg-warning text-dark d-flex justify-content-between align-items-center">
+                <strong>⚠️ Duplicate Document Detected</strong>
+                <button class="btn btn-sm btn-outline-dark" onclick="hideDuplicateWarning()">
+                    <i class="bi bi-x"></i> Close
+                </button>
+            </div>
+            <div class="card-body">
+                <div id="duplicate-warning-content">
+                    <!-- Duplicate warning content will be dynamically updated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Transaction Status Panel -->
+        <div class="card mb-4" id="tx-status-card" style="display: none;">
+            <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                <strong>📊 Transaction Status</strong>
+                <button id="tx-status-reset" class="btn btn-sm btn-outline-light" onclick="resetTransactionStatus()" style="display: none;">
+                    Reset
+                </button>
+            </div>
+            <div class="card-body">
+                <div id="tx-status-content">
+                    <!-- Status will be dynamically updated here -->
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Left: Input -->
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <strong>Nhập dữ liệu</strong>
+                    </div>
+                    <div class="card-body">
+                        <!-- Tabs -->
+                        <ul class="nav nav-tabs mb-3">
+                            <li class="nav-item">
+                                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#text-input">
+                                    Văn bản
+                                </button>
+                            </li>
+                            <li class="nav-item">
+                                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#file-input">
+                                    File
+                                </button>
+                            </li>
+                        </ul>
+
+                        <!-- Tab Content -->
+                        <div class="tab-content">
+                            <div class="tab-pane fade show active" id="text-input">
+                                <textarea id="document-text" class="form-control mb-3" rows="6" 
+                                          placeholder="Nhập nội dung..."></textarea>
+                            </div>
+                            <div class="tab-pane fade" id="file-input">
+                                <input type="file" id="document-file" class="form-control mb-2">
+                                <div id="file-info" class="text-muted small d-none">
+                                    <span id="file-name"></span> (<span id="file-size"></span>)
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="d-grid gap-2">
+                            <button onclick="storeDocument()" class="btn btn-primary">Lưu Hash lên Blockchain</button>
+                            <button onclick="verifyDocument()" class="btn btn-success">Kiểm tra Xác minh</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Kết quả xác minh -->
+            <div class="col-md-6 mb-4">
+                <!-- Kết quả xác minh -->
+                <div class="card mb-3" id="result-card" style="display: none;">
+                    <div class="card-header bg-info text-white">
+                        <strong>Kết quả xác minh trên Blockchain</strong>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold">Hash tài liệu:</label>
+                            <div class="input-group input-group-sm">
+                                <input type="text" id="result-hash" class="form-control font-monospace small" readonly>
+                                <button class="btn btn-outline-secondary" onclick="copyHash()">Sao chép</button>
+                            </div>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold">Trạng thái:</label>
+                            <div id="result-status" class="alert mb-0 py-2"></div>
+                        </div>
+                        <div class="mb-2">
+                            <small class="text-muted">Thời gian: <span id="result-timestamp">-</span></small><br>
+                            <small class="text-muted">Người lưu: <span id="result-owner" class="font-monospace">-</span></small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- History Section -->
+        <div class="row mt-4">
+            <div class="col-12 mb-4">
+                <div class="card">
+                    <div class="card-header bg-warning text-dark d-flex justify-content-between align-items-center">
+                        <strong>📋 Lịch sử Tài liệu (Database Records)</strong>
+                        <button onclick="loadHistory()" class="btn btn-dark btn-sm">
+                            <span id="history-loading-spinner" class="spinner-border spinner-border-sm d-none me-1" role="status"></span>
+                            Làm mới
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div id="history-table-container">
+                            <div class="text-center text-muted py-3">
+                                <small>Nhấn "Làm mới" để tải lịch sử tài liệu</small>
+                            </div>
+                        </div>
+                        <div id="history-pagination" class="d-flex justify-content-between align-items-center mt-3 d-none">
+                            <div>
+                                <small class="text-muted" id="history-pagination-info">Trang 1 / 1</small>
+                            </div>
+                            <div class="btn-group" role="group">
+                                <button type="button" class="btn btn-sm btn-outline-primary" id="history-pagination-prev" onclick="previousHistoryPage()" disabled>
+                                    <i class="bi bi-chevron-left"></i> Trước
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-primary" id="history-pagination-next" onclick="nextHistoryPage()">
+                                    Sau <i class="bi bi-chevron-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hash Lookup Section -->
+        <div class="row mt-4">
+            <div class="col-12 mb-4">
+                <div class="card">
+                    <div class="card-header bg-secondary text-white">
+                        <strong>🔍 Tra cứu tài liệu theo Hash</strong>
+                    </div>
+                    <div class="card-body">
+                        <form id="lookup-form" onsubmit="lookupHash(event)">
+                            <div class="input-group mb-3">
+                                <input type="text" id="lookup-hash-input" class="form-control font-monospace" 
+                                       placeholder="Nhập hash (0x...)" required>
+                                <button type="submit" class="btn btn-primary" id="lookup-btn">
+                                    <span id="lookup-loading-spinner" class="spinner-border spinner-border-sm d-none me-1" role="status"></span>
+                                    Tra cứu
+                                </button>
+                            </div>
+                        </form>
+                        <div id="lookup-result" class="mt-3"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="app.js?v=6"></script>
+</body>
+</html>
